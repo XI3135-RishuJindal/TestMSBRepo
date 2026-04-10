@@ -1,0 +1,233 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Medication Service API",
+    "description": "API Gateway for medication data submissions",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Medication Service Team"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://localhost:5001",
+      "description": "Development server"
+    }
+  ],
+  "paths": {
+    "/medications": {
+      "post": {
+        "tags": ["Medications"],
+        "summary": "Submit medication data",
+        "description": "Submits medication data for processing and validation",
+        "operationId": "SubmitMedication",
+        "requestBody": {
+          "description": "Medication data to submit",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationRequest"
+              },
+              "example": {
+                "name": "Aspirin",
+                "dosage": "100mg",
+                "frequency": "twice daily",
+                "route": "oral",
+                "notes": "Take with food",
+                "prescribedDate": "2024-01-15T10:30:00Z",
+                "prescribedBy": "Dr. Sarah Johnson"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Medication data successfully processed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/medications/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health check",
+        "description": "Returns the health status of the service",
+        "operationId": "HealthCheck",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "Healthy"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time",
+                      "example": "2024-01-16T14:30:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MedicationRequest": {
+        "type": "object",
+        "required": ["name", "dosage", "frequency", "route", "prescribedDate", "prescribedBy"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The name of the medication",
+            "example": "Aspirin"
+          },
+          "dosage": {
+            "type": "string",
+            "maxLength": 50,
+            "pattern": "^[\\d\\.]+\\s*(mg|ml|g|mcg|units?|tablets?|capsules?|drops?|sprays?|puffs?)\\s*(per\\s+(day|dose|kg|lb))?$",
+            "description": "The dosage of the medication",
+            "example": "100mg"
+          },
+          "frequency": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The frequency of administration",
+            "example": "twice daily"
+          },
+          "route": {
+            "type": "string",
+            "maxLength": 50,
+            "enum": ["oral", "injection", "topical", "inhalation", "sublingual", "rectal", "transdermal"],
+            "description": "The route of administration",
+            "example": "oral"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Optional notes or instructions",
+            "example": "Take with food to reduce stomach irritation"
+          },
+          "prescribedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date when the medication was prescribed",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "prescribedBy": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "The prescribing physician or healthcare provider",
+            "example": "Dr. Sarah Johnson"
+          }
+        }
+      },
+      "MedicationResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether the operation was successful",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A message describing the result of the operation",
+            "example": "Medication data successfully processed"
+          },
+          "medicationId": {
+            "type": "string",
+            "description": "A unique identifier for the submitted medication record",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the medication was processed",
+            "example": "2024-01-16T14:30:00Z"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Indicates that the operation failed",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "description": "A general error message",
+            "example": "Validation failed"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "description": "Detailed validation errors, if any"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The timestamp when the error occurred",
+            "example": "2024-01-16T14:30:00Z"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The field or property that failed validation",
+            "example": "name"
+          },
+          "message": {
+            "type": "string",
+            "description": "The validation error message",
+            "example": "Medication name is required"
+          }
+        }
+      }
+    }
+  }
+}
